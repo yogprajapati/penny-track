@@ -27,11 +27,16 @@ import { Separator } from "@/components/ui/separator";
 import { GoogleSignInButton } from "@/components/auth/google-signin-button";
 import { TwoFactorStep } from "@/components/auth/two-factor-step";
 
-// Keyed by NextAuth's own `error` query param (distinct from our custom
-// `code` param used for credentials failures — see lib/auth/error-codes.ts).
+// Keyed by the `error` query param on redirect to this page — either a
+// NextAuth built-in error code, or one of our own (e.g. AccountDeleted,
+// set by app/api/auth/session-invalid/route.ts). Distinct from the
+// separate `code` param used for credentials failures — see
+// lib/auth/error-codes.ts.
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   OAuthEmailInUse:
     "This email already has a password-based account. Please sign in with your email and password instead.",
+  AccountDeleted:
+    "Your account is no longer available. Please sign in again or create a new account.",
 };
 
 export function LoginForm() {

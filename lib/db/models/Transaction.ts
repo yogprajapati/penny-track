@@ -61,6 +61,14 @@ const transactionSchema = new Schema(
       type: String,
       default: null,
     },
+    // Set when this transaction is a savings-goal contribution (type:
+    // "expense") or withdrawal (type: "income") — see
+    // lib/actions/savings-goals.ts. Null for every ordinary transaction.
+    goal: {
+      type: Schema.Types.ObjectId,
+      ref: "SavingsGoal",
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -79,6 +87,7 @@ const transactionSchema = new Schema(
 
 transactionSchema.index({ user: 1, date: -1 });
 transactionSchema.index({ user: 1, category: 1 });
+transactionSchema.index({ user: 1, goal: 1 });
 
 export type TransactionDoc = InferSchemaType<typeof transactionSchema>;
 

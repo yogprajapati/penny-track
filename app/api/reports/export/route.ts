@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
 import { getTransactionsForExport } from "@/lib/data/reports";
+import { AccountNotFoundError } from "@/lib/auth/current-user";
 import { toCsv } from "@/lib/csv";
 import { formatDate } from "@/lib/format-date";
 import { PAYMENT_METHOD_LABELS } from "@/lib/labels";
@@ -27,7 +28,10 @@ export async function GET(request: NextRequest) {
   try {
     transactions = await getTransactionsForExport(parsed.data.period, parsed.data.date);
   } catch (error) {
-    if (error instanceof Error && error.message === "Unauthorized") {
+    if (
+      error instanceof AccountNotFoundError ||
+      (error instanceof Error && error.message === "Unauthorized")
+    ) {
       return errorResponse("Unauthorized", 401);
     }
     throw error;

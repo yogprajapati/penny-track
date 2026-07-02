@@ -26,7 +26,7 @@ export function Sidebar() {
         collapsed ? "w-16" : "w-56"
       )}
     >
-      <nav className="flex flex-1 flex-col gap-1">
+      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
