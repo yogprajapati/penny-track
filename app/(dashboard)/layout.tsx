@@ -1,9 +1,8 @@
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
+import { userExists } from "@/lib/auth/current-user";
 import { getCategories } from "@/lib/data/categories";
-import { seedDummyDataIfEmpty } from "@/lib/db/seed-dummy-data";
-import { DEMO_ACCOUNT_EMAIL } from "@/lib/demo-account";
 import { Navbar } from "@/components/layout/navbar";
 import { Sidebar } from "@/components/layout/sidebar";
 import { QuickAddFab } from "@/components/quick-add/quick-add-fab";
@@ -22,18 +21,26 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  if (session.user.email === DEMO_ACCOUNT_EMAIL) {
-    await seedDummyDataIfEmpty(session.user.id);
+  // Catches a deleted account on a fresh load of this layout (new tab,
+  // bookmark, hard refresh) and forces a real sign-out so the stale
+  // session cookie actually gets cleared, not just this render. Note:
+  // due to Partial Rendering, this layout isn't guaranteed to re-run on
+  // every client-side navigation between sibling pages under it — the
+  // actual security boundary is requireUserId() in every page's own data
+  // fetch (lib/data/*), which always re-runs and always re-checks. This
+  // is a fast-path UX improvement on top of that, not the sole guard.
+  if (!(await userExists(session.user.id))) {
+    redirect("/api/auth/session-invalid");
   }
 
   const categories = await getCategories();
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex h-screen flex-col overflow-hidden">
       <Navbar user={session.user} />
-      <div className="flex flex-1">
+      <div className="flex flex-1 overflow-hidden">
         <Sidebar />
-        <main className="min-w-0 flex-1 p-4 sm:p-6">{children}</main>
+        <main className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6">{children}</main>
       </div>
       <QuickAddFab categories={categories} />
     </div>

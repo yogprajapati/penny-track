@@ -21,6 +21,17 @@ export function subtractMoney(a: Money, b: Money): string {
   return toDecimal(a).minus(toDecimal(b)).toFixed(2);
 }
 
+/**
+ * Divides `amount` by `divisor`, rounding up to the nearest cent. Used for
+ * "minimum needed per period" figures (e.g. suggested monthly savings)
+ * where rounding down could leave the total a cent short — unlike
+ * `addMoney`/`subtractMoney`, which use ordinary round-half-up since
+ * neither direction is "wrong" there.
+ */
+export function divideMoney(amount: Money, divisor: number): string {
+  return toDecimal(amount).dividedBy(divisor).toDecimalPlaces(2, Decimal.ROUND_UP).toFixed(2);
+}
+
 export function formatCurrency(value: Money, currency = "INR"): string {
   const amount = toDecimal(value).toNumber();
   return new Intl.NumberFormat("en-US", {
